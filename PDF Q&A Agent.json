@@ -1,0 +1,156 @@
+{
+  "name": "PDF Q&A Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": true,
+          "allowedFilesMimeTypes": "application/pdf",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "320c5c75-94fb-4b9a-ae67-71b6b82203e1",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        112
+      ],
+      "webhookId": "a59dee77-d005-4029-b339-a68e6a1180ba"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "data0",
+        "options": {
+          "joinPages": true
+        }
+      },
+      "id": "de5cf99e-47b1-44e3-b007-1fa516d4db12",
+      "name": "Extract PDF Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Answer the user question using ONLY the PDF content below. If the answer is not in the PDF, say you could not find it in the document.\n\n=== PDF CONTENT ===\n{{ $json.text }}\n\n=== USER QUESTION ===\n{{ $(\"Chat Trigger\").item.json.chatInput }}",
+        "options": {
+          "systemMessage": "You are a document assistant. You read the text extracted from an uploaded PDF and answer the user's questions accurately, quoting or citing relevant passages when helpful. Base every answer strictly on the provided PDF content."
+        }
+      },
+      "id": "266cbb56-791c-4404-bc6e-876815f8c7c0",
+      "name": "PDF Q&A Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        448,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "b65375ac-5be3-4e6f-b066-cd6800f8db07",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        336
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Chat Trigger').item.json.sessionId }}"
+      },
+      "id": "83e54e27-004e-4ce8-b463-cec6e079ed09",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        592,
+        336
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Extract PDF Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract PDF Text": {
+      "main": [
+        [
+          {
+            "node": "PDF Q&A Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "PDF Q&A Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "PDF Q&A Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e38562e4-d48b-4564-8108-871e9f99eb8d",
+  "meta": {
+    "instanceId": "63a5346709cb641909aa27eb8b11de904114a9059ae8d773d2450a2919197278"
+  },
+  "nodeGroups": [],
+  "id": "QvNLoV0yQcHQAoRz",
+  "tags": []
+}
